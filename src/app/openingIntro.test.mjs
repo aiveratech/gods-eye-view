@@ -80,6 +80,19 @@ test('the globe grows to the planet first, then turns there to a stop', () => {
   assert.equal(end.pitch, -Math.PI / 2);
 });
 
+test('the opening shows the whole planet before landing on the Türkiye start view', () => {
+  const countryView = { lon: 35, lat: 39, height: 7.8e6 };
+  const flight = openingFlight({ target: countryView, farHeight: FAR });
+  assert.ok(
+    Math.abs(flight.pose(OPENING.zoomMs).height - 23e6) < 1,
+    'the whole planet is shown before the turn',
+  );
+  const end = flight.pose(flight.ms);
+  assert.ok(Math.abs(end.lon - countryView.lon) < 1e-9);
+  assert.ok(Math.abs(end.lat - countryView.lat) < 1e-9);
+  assert.ok(Math.abs(end.height - countryView.height) < 1e-6);
+});
+
 test('a closer view at an angle is closed in on after the turn', () => {
   const angled = {
     lon: 2.35,
