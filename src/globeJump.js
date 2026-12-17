@@ -1,4 +1,3 @@
-import { START_VIEW } from './camera.js';
 import {
   EARTH_RADIUS_M,
   greatCircleKm,
