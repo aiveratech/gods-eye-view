@@ -64,7 +64,7 @@ import {
 } from '../../data/spotlight.js';
 import { msg } from '../../i18n/marker.js';
 export * from './model.js';
-export { createUsgsEarthquakeSource } from './source.js';
+export { createAfadEarthquakeSource, createUsgsEarthquakeSource } from './source.js';
 
 /**
  * The draw sets the discs are drawn in start with this; each layer has its
