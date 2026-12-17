@@ -224,3 +224,5 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+# Re-trigger CI after enabling GitHub Actions for this fork.
