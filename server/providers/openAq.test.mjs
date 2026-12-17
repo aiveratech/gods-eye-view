@@ -1026,3 +1026,44 @@ test('the catalog asks for fixed stations only and a mobile location is never ch
     calls.every((url) => !url.pathname.includes('/locations/2/latest')),
   );
 });
+
+
+test('country-scoped discovery requests and returns only the selected country', async () => {
+  const calls = [];
+  const source = createOpenAqAcquisition({
+    getKey: () => 'fixture',
+    now: () => start,
+    fetchImpl: async (raw) => {
+      const url = new URL(raw);
+      calls.push(url);
+      if (url.pathname === '/v3/locations')
+        return Response.json({
+          results: [
+            { ...locations[0], country: { id: 1, code: 'TR' } },
+            { ...locations[1], country: { id: 2, code: 'GR' } },
+          ],
+        });
+      const id = Number(url.pathname.match(/locations\/(\d+)/)[1]);
+      return Response.json({
+        results: [{
+          locationsId: id,
+          sensorsId: 99 + id,
+          value: 12,
+          datetime: { utc: new Date(start).toISOString() },
+        }],
+      });
+    },
+  });
+  const snapshot = await source.getSnapshot({
+    view: [10, -10, 30, 10, 20, 0],
+    country: 'TR',
+  });
+  const catalog = calls.find((url) => url.pathname === '/v3/locations');
+  assert.equal(catalog.searchParams.get('iso'), 'TR');
+  assert.equal(snapshot.readings.length, 1);
+  assert.equal(snapshot.readings[0].country, 'TR');
+  await assert.rejects(
+    source.getSnapshot({ view: [10, -10, 30, 10, 20, 0], country: 'tr' }),
+    (e) => e.status === 400,
+  );
+});
