@@ -862,7 +862,9 @@ export function createEarthquakesLayer({
     icon: '🌋',
     /** The row's swatch: the depth bands' colours, shallow to deep. */
     getMapSwatch: earthquakeDepthSwatch,
-    source: 'USGS',
+    source: source.label || 'USGS',
+    // AFAD recommends no more than one request every 10 seconds; the layer
+    // scheduler polls at 60 seconds, leaving a comfortable safety margin.
     updateInterval: 60000,
 
     init(viewer) {
