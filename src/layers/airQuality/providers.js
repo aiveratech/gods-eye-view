@@ -32,6 +32,7 @@ export function createAirQualitySnapshotSource({
   endpoint,
   keyed = true,
   hourly = false,
+  country,
   reuseMs = 0,
   fetchImpl = (...args) => globalThis.fetch(...args),
   now = Date.now,
@@ -167,15 +168,23 @@ export function createAirQualitySnapshotSource({
       signal?.throwIfAborted();
       const past = Number.isSafeInteger(atMs);
       const at = past ? { at: String(atMs) } : {};
-      const url = view
-        ? withQuery(endpoint, {
-            view: view.join(','),
-            ...(allPollutants ? { mode: 'aqi' } : hourly ? { parameter } : {}),
-            ...at,
-          })
-        : past
-          ? withQuery(endpoint, at)
-          : endpoint;
+      const fields = {
+        ...(view
+          ? {
+              view: view.join(','),
+              ...(allPollutants
+                ? { mode: 'aqi' }
+                : hourly
+                  ? { parameter }
+                  : {}),
+            }
+          : {}),
+        ...(country ? { country } : {}),
+        ...at,
+      };
+      const url = Object.keys(fields).length
+        ? withQuery(endpoint, fields)
+        : endpoint;
       // A national snapshot (no view) serves every view and pollutant: a
       // view switch within `reuseMs` filters the same payload again. One the
       // server marks stale is not kept, so a recovery shows on the next ask.
@@ -221,30 +230,28 @@ export function createAirQualitySnapshotSource({
 }
 
 /**
- * Standalone-compatible defaults: OpenAQ, worldwide. Hosts can replace the
- * entire provider list.
+ * Standalone-compatible default: the Türkiye OpenAQ station network.
+ * Hosts can replace the entire provider list.
  *
- * Every provider is a station network, drawn together with the others in
- * one de-duplicated set; `direct: true` marks a network publishing its own
- * monitors, which wins over an aggregator's copy of the same site
- * (merge.js).
+ * The country filter is applied by the same source for viewport and
+ * national-snapshot requests; a single provider avoids duplicate OpenAQ
+ * stations in the layer registry.
  */
 export function createDefaultAirQualityProviders({ fetchImpl, now } = {}) {
   return [
     {
       id: 'openaq',
       viewDriven: true,
-      // Its stations span the world: the card's badge reads Global.
-      worldwide: true,
-      title: msg('Worldwide · OpenAQ'),
-      label: msg('Air quality · Worldwide'),
+      title: msg('Air quality'),
+      label: msg('Air quality'),
       network: 'OpenAQ',
-      sourceLabel: 'OpenAQ · Worldwide',
+      sourceLabel: 'OpenAQ · Türkiye',
       direct: false,
       parameters: OPENAQ_POLLUTANTS,
       requiresKeyId: 'openaq',
       source: createAirQualitySnapshotSource({
         endpoint: '/api/air-quality/openaq',
+        country: 'TR',
         hourly: true,
         fetchImpl,
         now,

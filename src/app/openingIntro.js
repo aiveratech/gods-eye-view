@@ -1,4 +1,3 @@
-import { START_VIEW } from '../camera.js';
 import { hypot2, wrapLongitude } from '../geo/vector.js';
 import { findCamera } from '../render/rendererOf.js';
 import { isEmbedded } from './embed.js';
@@ -52,7 +51,7 @@ const WINDOW_COVER_MARGIN = 1.15;
 /** Never start further out than this, metres. */
 const MAX_FAR_HEIGHT_M = 4e8;
 /** The whole planet in view. */
-const PLANET_HEIGHT_M = START_VIEW.height;
+const PLANET_HEIGHT_M = 23e6;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const easeInCubic = (x) => x ** 3;

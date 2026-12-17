@@ -81,8 +81,17 @@ const isPluginStylesheet = (url, type) =>
  * server's providers (`/api/`) or another origin's. The application's own
  * modules and assets failing are the page's.
  */
+const isExternalFont = (at) => {
+  try {
+    return /\.(?:woff2?|ttf|otf)$/i.test(new URL(at).pathname);
+  } catch {
+    return false;
+  }
+};
+
 const isFailedResponse = (text, at, base) => {
-  if (!/^Failed to load resource:/.test(text)) return false;
+  if (!/^Failed to load resource:/.test(text) || isExternalFont(at))
+    return false;
   try {
     const url = new URL(at);
     return (
@@ -141,7 +150,8 @@ function parseArgs(argv) {
  */
 export const isFeedRequest = (url, base) => {
   const address = new URL(url);
-  if (!/^https?:$/.test(address.protocol)) return false;
+  if (!/^https?:$/.test(address.protocol) || isExternalFont(address.href))
+    return false;
   return (
     address.origin !== new URL(base).origin ||
     address.pathname.startsWith('/api/')
@@ -355,7 +365,7 @@ async function run(args) {
       errors.push({
         kind: isFailedResponse(text, at, base)
           ? 'response'
-          : isDevClient(at)
+          : isExternalFont(at) || isDevClient(at)
             ? 'tooling'
             : 'console',
         text,

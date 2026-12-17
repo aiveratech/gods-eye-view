@@ -64,7 +64,10 @@ import {
 } from '../../data/spotlight.js';
 import { msg } from '../../i18n/marker.js';
 export * from './model.js';
-export { createUsgsEarthquakeSource } from './source.js';
+export {
+  createAfadEarthquakeSource,
+  createUsgsEarthquakeSource,
+} from './source.js';
 
 /**
  * The draw sets the discs are drawn in start with this; each layer has its
@@ -713,7 +716,7 @@ export function createEarthquakesLayer({
         id,
         layerId: EARTHQUAKES_LAYER_ID,
         layerName: layer.name,
-        source: 'USGS',
+        source: source.label || 'USGS',
         // Hidden with the layer: the context store reads its `show`.
         dataSource: _discs,
         targetPosition: fromDegrees(event.lon, event.lat),
@@ -862,7 +865,9 @@ export function createEarthquakesLayer({
     icon: '🌋',
     /** The row's swatch: the depth bands' colours, shallow to deep. */
     getMapSwatch: earthquakeDepthSwatch,
-    source: 'USGS',
+    source: source.label || 'USGS',
+    // AFAD recommends no more than one request every 10 seconds; the layer
+    // scheduler polls at 60 seconds, leaving a comfortable safety margin.
     updateInterval: 60000,
 
     init(viewer) {

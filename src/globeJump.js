@@ -1,4 +1,3 @@
-import { START_VIEW } from './camera.js';
 import {
   EARTH_RADIUS_M,
   greatCircleKm,
@@ -38,8 +37,8 @@ import { prefersReducedMotion } from './reducedMotion.js';
  */
 export const GLOBE_JUMP = Object.freeze({
   minKm: 50,
-  /** Cap on the height that fits both places: the whole planet, as the start view shows it. */
-  maxCruiseM: START_VIEW.height,
+  /** Cap on long-distance framing; independent of the country's startup camera height. */
+  maxCruiseM: 40e6,
   /** How much wider than both places the view is at the top. */
   fitMargin: 1.2,
   /** Rise time per tenfold change of height, ms, within `riseMs`. */

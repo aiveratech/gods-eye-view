@@ -2,13 +2,12 @@ import { toRadians } from './geo/index.js';
 import { cameraOf } from './render/rendererOf.js';
 
 /**
- * The view the renderer starts from: the whole planet, looking straight
- * down, centred where Cesium's default view rectangle is.
+ * ANKA start view: a country-scale view centred over Türkiye.
  */
 export const START_VIEW = Object.freeze({
-  lon: -82.5,
-  lat: 35,
-  height: 23000000,
+  lon: 35,
+  lat: 39,
+  height: 7800000,
 });
 
 /**

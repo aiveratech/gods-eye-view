@@ -97,8 +97,8 @@ const error = (status, message) =>
  * pollutant's hourly means or, with `mode: 'aqi'`, every pollutant's latest
  * value) and the hour it is asked for (`at`, none for now).
  */
-const viewId = (view, parameter, mode, at) =>
-  `${view.join(',')}|${parameter || mode || ''}|${at ?? ''}`;
+const viewId = (view, parameter, mode, at, country) =>
+  `${view.join(',')}|${parameter || mode || ''}|${at ?? ''}|${country || ''}`;
 
 /**
  * A sensor's hourly means of the six hours ending at `asOf` (at most 24,
@@ -385,10 +385,11 @@ export function createOpenAqAcquisition({
     parameter,
     mode,
     at,
+    country,
     signal,
     cancel,
   ) {
-    const id = viewId(view, parameter, mode, at);
+    const id = viewId(view, parameter, mode, at, country);
     // The time the view's readings are for: the hour asked, else now. Ages
     // and windows are judged at it; the budget, backoffs and asks keep the
     // wall clock.
@@ -433,6 +434,7 @@ export function createOpenAqAcquisition({
     for (const entry of viewLatest.values())
       if (
         entry.station &&
+        (!country || entry.station.country === country) &&
         inside(entry.station, view) &&
         !state.stations.has(entry.station.stationId)
       )
@@ -447,12 +449,13 @@ export function createOpenAqAcquisition({
       signal?.throwIfAborted();
       const page = state.pages.find((p) => !p.done);
       if (!page) break;
-      const pageId = `${page.bbox.join(',')}|${page.page}`;
+      const pageId = `${country || '*'}|${page.bbox.join(',')}|${page.page}`;
       let cachedPage = catalogPages.get(pageId);
       if (cachedPage && now() - cachedPage.at >= HOUR) cachedPage = null;
       if (!cachedPage && page.page === 1) {
         cachedPage = [...catalogPages.values()].find(
           (p) =>
+            p.country === (country || null) &&
             p.complete &&
             now() - p.at < HOUR &&
             p.bbox[0] <= page.bbox[0] &&
@@ -467,10 +470,11 @@ export function createOpenAqAcquisition({
         const data =
           cachedPage ||
           (await get(
-            `locations?bbox=${page.bbox.join(',')}&limit=1000&page=${page.page}&order_by=id&sort_order=asc&mobile=false`,
+            `locations?bbox=${page.bbox.join(',')}${country ? `&iso=${country}` : ''}&limit=1000&page=${page.page}&order_by=id&sort_order=asc&mobile=false`,
           ).then((data) => ({
             at: now(),
             bbox: page.bbox,
+            country: country || null,
             stations: normalizeOpenAqLocations(data.results),
             complete: page.page === 1 && data.results.length < 1000,
             done: data.results.length < 1000,
@@ -481,7 +485,7 @@ export function createOpenAqAcquisition({
             catalogPages.delete(catalogPages.keys().next().value);
         }
         for (const station of data.stations) {
-          if (!inside(station, view)) continue;
+          if ((country && station.country !== country) || !inside(station, view)) continue;
           if (
             state.stations.size >= 100_000 &&
             !state.stations.has(station.stationId)
@@ -803,7 +807,7 @@ export function createOpenAqAcquisition({
       retryAt: retryAt || (stale ? now() + 60_000 : nextAsk),
     };
   }
-  async function acquire(key, view, parameter, mode, at, consumerSignal) {
+  async function acquire(key, view, parameter, mode, at, country, consumerSignal) {
     const signal = AbortSignal.any([
       AbortSignal.timeout(40_000),
       ...(consumerSignal ? [consumerSignal] : []),
@@ -850,7 +854,7 @@ export function createOpenAqAcquisition({
         throw error(503, 'Malformed OpenAQ response');
       return data;
     }
-    return acquireView(get, view, parameter, mode, at, signal, consumerSignal);
+    return acquireView(get, view, parameter, mode, at, country, signal, consumerSignal);
   }
   return {
     /**
@@ -859,7 +863,7 @@ export function createOpenAqAcquisition({
      * (ms) asks a past hour instead of now: the hourly means up to it, for
      * one pollutant or the US AQI view.
      */
-    async getSnapshot({ view, parameter, mode, at, signal } = {}) {
+    async getSnapshot({ view, parameter, mode, at, country, signal } = {}) {
       signal?.throwIfAborted();
       if (
         parameter !== undefined &&
@@ -868,6 +872,8 @@ export function createOpenAqAcquisition({
         throw error(400, 'Invalid pollutant');
       if (mode !== undefined && (mode !== 'aqi' || parameter !== undefined))
         throw error(400, 'Invalid air quality mode');
+      if (country !== undefined && !/^[A-Z]{2}$/.test(country))
+        throw error(400, 'Invalid country');
       if (view) view = parseOpenAqView(view.join(','));
       at = openAqHourAt(at, now());
       if (at !== null && !parameter && mode !== 'aqi')
@@ -889,7 +895,7 @@ export function createOpenAqAcquisition({
         viewLatest.clear();
         viewCache.clear();
       }
-      const id = viewId(view, parameter, mode, at);
+      const id = viewId(view, parameter, mode, at, country);
       const previous = viewCache.get(id);
       if (previous && now() < (previous.value.retryAt || previous.at + 60_000))
         return previous.value;
@@ -910,6 +916,7 @@ export function createOpenAqAcquisition({
           parameter,
           mode,
           at,
+          country,
           job.controller.signal,
         )
           .then((value) => {
@@ -962,14 +969,17 @@ export function openAqProxy(options = {}) {
       if (
         url.pathname !== '/' ||
         [...url.searchParams.keys()].some(
-          (k) => !['view', 'parameter', 'mode', 'at'].includes(k),
+          (k) => !['view', 'parameter', 'mode', 'at', 'country'].includes(k),
         ) ||
         url.searchParams.getAll('at').length > 1 ||
         (url.searchParams.has('at') &&
           !/^\d{1,15}$/.test(url.searchParams.get('at'))) ||
         url.searchParams.getAll('view').length > 1 ||
         url.searchParams.getAll('parameter').length > 1 ||
-        url.searchParams.getAll('mode').length > 1
+        url.searchParams.getAll('mode').length > 1 ||
+        url.searchParams.getAll('country').length > 1 ||
+        (url.searchParams.has('country') &&
+          !/^[A-Z]{2}$/.test(url.searchParams.get('country')))
       )
         return send(400, { error: 'invalid_air_quality_query' });
       const view = url.searchParams.has('view')
@@ -981,6 +991,7 @@ export function openAqProxy(options = {}) {
           view,
           parameter: url.searchParams.get('parameter') ?? undefined,
           mode: url.searchParams.get('mode') ?? undefined,
+          country: url.searchParams.get('country') ?? undefined,
           at: url.searchParams.has('at')
             ? Number(url.searchParams.get('at'))
             : undefined,
