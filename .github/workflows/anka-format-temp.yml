@@ -1,0 +1,22 @@
+name: ANKA temporary formatter
+on:
+  push:
+    branches:
+      - anka/turkiye-foundation
+    paths:
+      - .github/workflows/anka-format-temp.yml
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Format source and print encoded result
+        run: |
+          npx prettier src/layers/earthquakes/source.js --write
+          base64 -w0 src/layers/earthquakes/source.js
