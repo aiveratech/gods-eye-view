@@ -67,9 +67,7 @@ function normalizeAfadSnapshot(payload) {
     const time =
       typeof rawDate === 'string'
         ? Date.parse(
-            /(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate)
-              ? rawDate
-              : `${rawDate}Z`,
+            /(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`,
           )
         : Number.NaN;
     const eventId = properties.EventID ?? feature.id;
@@ -95,9 +93,7 @@ function normalizeAfadSnapshot(payload) {
         mag,
         time,
         place:
-          typeof properties.Location === 'string'
-            ? properties.Location
-            : null,
+          typeof properties.Location === 'string' ? properties.Location : null,
         type: 'earthquake',
       },
     });
