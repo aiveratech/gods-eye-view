@@ -242,8 +242,8 @@ export function createDefaultAirQualityProviders({ fetchImpl, now } = {}) {
     {
       id: 'openaq',
       viewDriven: true,
-      title: msg('Türkiye · OpenAQ'),
-      label: msg('Air quality · Türkiye'),
+      title: msg('Air quality'),
+      label: msg('Air quality'),
       network: 'OpenAQ',
       sourceLabel: 'OpenAQ · Türkiye',
       direct: false,
