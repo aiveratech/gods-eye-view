@@ -21,7 +21,9 @@ test('the camera starts over the whole planet, looking straight down', () => {
   const views = [];
   applyStartView(viewerRecording(views));
   assert.equal(views.length, 1);
-  assert.ok(START_VIEW.height >= 20000000, 'the whole planet is in view');
+  assert.equal(START_VIEW.lon, 35, 'centred over Türkiye');
+  assert.equal(START_VIEW.lat, 39, 'centred over Türkiye');
+  assert.equal(START_VIEW.height, 7800000, 'country-scale starting view');
   assert.ok(Math.abs(views[0].orientation.pitch + Math.PI / 2) < 1e-9);
   assert.equal(views[0].orientation.heading, 0);
 });
