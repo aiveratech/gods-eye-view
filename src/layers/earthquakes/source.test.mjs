@@ -74,7 +74,12 @@ test('AFAD source rejects malformed payloads instead of replacing the snapshot',
     null,
     {},
     [{ type: 'FeatureCollection', features: 'invalid' }],
-    [{ type: 'FeatureCollection', features: [feature({ Magnitude: 'not-a-number' })] }],
+    [
+      {
+        type: 'FeatureCollection',
+        features: [feature({ Magnitude: 'not-a-number' })],
+      },
+    ],
   ]) {
     const source = createAfadEarthquakeSource({
       fetchImpl: async () => response(payload),
