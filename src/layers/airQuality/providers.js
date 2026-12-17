@@ -32,6 +32,7 @@ export function createAirQualitySnapshotSource({
   endpoint,
   keyed = true,
   hourly = false,
+  country,
   reuseMs = 0,
   fetchImpl = (...args) => globalThis.fetch(...args),
   now = Date.now,
@@ -171,6 +172,7 @@ export function createAirQualitySnapshotSource({
         ? withQuery(endpoint, {
             view: view.join(','),
             ...(allPollutants ? { mode: 'aqi' } : hourly ? { parameter } : {}),
+            ...(country ? { country } : {}),
             ...at,
           })
         : past
@@ -245,6 +247,24 @@ export function createDefaultAirQualityProviders({ fetchImpl, now } = {}) {
       requiresKeyId: 'openaq',
       source: createAirQualitySnapshotSource({
         endpoint: '/api/air-quality/openaq',
+        hourly: true,
+        fetchImpl,
+        now,
+      }),
+    },
+    {
+      id: 'openaq-tr',
+      viewDriven: true,
+      title: msg('Türkiye · OpenAQ'),
+      label: msg('Air quality · Türkiye'),
+      network: 'OpenAQ',
+      sourceLabel: 'OpenAQ · Türkiye',
+      direct: false,
+      parameters: OPENAQ_POLLUTANTS,
+      requiresKeyId: 'openaq',
+      source: createAirQualitySnapshotSource({
+        endpoint: '/api/air-quality/openaq',
+        country: 'TR',
         hourly: true,
         fetchImpl,
         now,
