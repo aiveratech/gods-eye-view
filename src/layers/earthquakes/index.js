@@ -713,7 +713,7 @@ export function createEarthquakesLayer({
         id,
         layerId: EARTHQUAKES_LAYER_ID,
         layerName: layer.name,
-        source: 'USGS',
+        source: source.label || 'USGS',
         // Hidden with the layer: the context store reads its `show`.
         dataSource: _discs,
         targetPosition: fromDegrees(event.lon, event.lat),
