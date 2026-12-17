@@ -807,7 +807,7 @@ export function createOpenAqAcquisition({
       retryAt: retryAt || (stale ? now() + 60_000 : nextAsk),
     };
   }
-  async function acquire(key, view, parameter, mode, at, consumerSignal) {
+  async function acquire(key, view, parameter, mode, at, country, consumerSignal) {
     const signal = AbortSignal.any([
       AbortSignal.timeout(40_000),
       ...(consumerSignal ? [consumerSignal] : []),
