@@ -28,6 +28,7 @@ const AFAD_API_URL =
  * record shape. AFAD timestamps are UTC and its coordinates are [lon, lat].
  */
 function normalizeAfadSnapshot(payload) {
+  // AFAD's GeoJSON response is an array containing one FeatureCollection.
   const collection = Array.isArray(payload)
     ? payload.find((item) => item?.type === 'FeatureCollection')
     : payload;
@@ -39,40 +40,52 @@ function normalizeAfadSnapshot(payload) {
 
   const features = [];
   for (const feature of collection.features) {
-    const coordinates = feature?.geometry?.coordinates;
+    const geometry = feature?.geometry;
+    const coordinates = geometry?.coordinates;
     const properties = feature?.properties;
     if (
       feature?.type !== 'Feature' ||
-      feature.geometry?.type !== 'Point' ||
+      geometry?.type !== 'Point' ||
       !Array.isArray(coordinates) ||
       coordinates.length < 2 ||
       !properties ||
-      typeof properties !== 'object'
+      typeof properties !== 'object' ||
+      Array.isArray(properties)
     )
       return null;
 
+    // AFAD documents numeric fields as strings in GeoJSON properties.
     const lon = Number(coordinates[0] ?? properties.Longitude);
     const lat = Number(coordinates[1] ?? properties.Latitude);
-    const depthKm = Number(properties.Depth ?? coordinates[2]);
+    const rawDepth = properties.Depth ?? coordinates[2];
+    const depthKm =
+      rawDepth == null || rawDepth === '' ? null : Number(rawDepth);
     const mag = Number(properties.Magnitude);
     const rawDate = properties.Date;
+    // AFAD's documented timestamps have no zone suffix but are UTC.
     const time =
       typeof rawDate === 'string'
-        ? Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`)
+        ? Date.parse(/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`)
         : Number.NaN;
+    const eventId = properties.EventID ?? feature.id;
     if (
       !Number.isFinite(lon) ||
       !Number.isFinite(lat) ||
       !Number.isFinite(mag) ||
       !Number.isFinite(time) ||
-      (properties.EventID == null && feature.id == null)
+      (depthKm !== null && !Number.isFinite(depthKm)) ||
+      eventId == null ||
+      eventId === ''
     )
       return null;
 
     features.push({
       type: 'Feature',
-      id: String(properties.EventID ?? feature.id),
-      geometry: { type: 'Point', coordinates: [lon, lat, depthKm] },
+      id: String(eventId),
+      geometry: {
+        type: 'Point',
+        coordinates: [lon, lat, depthKm],
+      },
       properties: {
         mag,
         time,
