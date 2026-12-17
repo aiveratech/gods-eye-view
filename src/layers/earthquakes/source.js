@@ -20,7 +20,6 @@ export function createUsgsEarthquakeSource({
   };
 }
 
-
 const AFAD_API_URL =
   'https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter';
 
@@ -66,7 +65,11 @@ function normalizeAfadSnapshot(payload) {
     // AFAD's documented timestamps have no zone suffix but are UTC.
     const time =
       typeof rawDate === 'string'
-        ? Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`)
+        ? Date.parse(
+            /(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate)
+              ? rawDate
+              : `${rawDate}Z`,
+          )
         : Number.NaN;
     const eventId = properties.EventID ?? feature.id;
     if (
