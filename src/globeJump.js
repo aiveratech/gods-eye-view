@@ -39,7 +39,7 @@ import { prefersReducedMotion } from './reducedMotion.js';
 export const GLOBE_JUMP = Object.freeze({
   minKm: 50,
   /** Cap on long-distance framing; independent of the country's startup camera height. */
-  maxCruiseM: 23e6,
+  maxCruiseM: 40e6,
   /** How much wider than both places the view is at the top. */
   fitMargin: 1.2,
   /** Rise time per tenfold change of height, ms, within `riseMs`. */
