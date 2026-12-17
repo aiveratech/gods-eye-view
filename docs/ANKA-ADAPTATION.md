@@ -49,3 +49,30 @@ permitted public data.
 
 This document is a plan, not evidence that any provider integration or runtime
 test has already passed.
+
+## Current implementation status
+
+- ANKA product identity and Türkiye-centered startup view are in place.
+- The AFAD earthquake adapter is implemented with response validation, UTC
+  timestamp handling, cancellation support, attribution, and automated tests.
+- AFAD remains an explicit opt-in through
+  `VITE_ANKA_EARTHQUAKE_SOURCE=afad`. USGS remains the default until AFAD's
+  applicable reuse/redistribution terms and operational stability are verified
+  for the intended deployment.
+- The application already contains broader air-quality and weather systems.
+  Their provider coverage is not uniformly Türkiye-wide: each layer must show
+  its actual provider coverage and observation freshness rather than imply
+  national coverage from a global map view.
+
+## Next implementation gates
+
+1. Verify AFAD terms and operational limits before considering it as the
+   default earthquake source.
+2. Audit air-quality station coverage across Türkiye and clearly distinguish
+   measured station readings from modelled spot estimates.
+3. Audit weather/radar provider coverage over Türkiye; do not present
+   North-American-only radar products as Turkish observations.
+4. Add a Türkiye-specific provider only after its terms, attribution, freshness,
+   fallback, and fixture-based tests are documented.
+5. Plan Turkish UI localization as a complete catalog effort; do not label the
+   interface Turkish while most visible strings still fall back to English.
