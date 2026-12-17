@@ -1,4 +1,5 @@
 import { createDirectionsSource } from '../layers/directions/source.js';
+import { createAfadEarthquakeSource } from '../layers/earthquakes/source.js';
 import { createRecentImagerySource } from '../layers/recentImagery/source.js';
 import { createOpenFreeMapSource } from '../sources/openFreeMap.js';
 import {
@@ -61,8 +62,14 @@ export function createStandaloneLayerSources(
   const installationTiles = createMapTiles({
     selectDecoded: ({ military }) => ({ military }),
   });
+  const referenceSources = createReferenceSources();
   const defaults = {
-    ...createReferenceSources(),
+    ...referenceSources,
+    // AFAD is an explicit opt-in until its reuse terms are confirmed.
+    earthquakes:
+      import.meta.env?.VITE_ANKA_EARTHQUAKE_SOURCE === 'afad'
+        ? createAfadEarthquakeSource()
+        : referenceSources.earthquakes,
     directions: createDirectionsSource(),
     'recent-imagery': createRecentImagerySource({
       // Opens the connection to the COG bucket while a Sentinel-2 search runs.
