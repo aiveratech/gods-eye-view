@@ -83,7 +83,7 @@ const isPluginStylesheet = (url, type) =>
  */
 const isExternalFont = (at) => {
   try {
-    return /\\.(?:woff2?|ttf|otf)$/i.test(new URL(at).pathname);
+    return /\.(?:woff2?|ttf|otf)$/i.test(new URL(at).pathname);
   } catch {
     return false;
   }
