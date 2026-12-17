@@ -6,6 +6,7 @@ export function createUsgsEarthquakeSource({
   fetchImpl = (...args) => globalThis.fetch(...args),
 } = {}) {
   return {
+    label: 'USGS',
     async getSnapshot({ signal } = {}) {
       signal?.throwIfAborted();
       const response = await fetchImpl(API_URL, { signal });
@@ -124,6 +125,7 @@ export function createAfadEarthquakeSource({
   const url = `${AFAD_API_URL}?${params.toString()}`;
 
   return {
+    label: 'AFAD',
     async getSnapshot({ signal } = {}) {
       signal?.throwIfAborted();
       const response = await fetchImpl(url, {
