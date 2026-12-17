@@ -11,6 +11,32 @@ test('the portable source composes the station providers', () => {
   );
 });
 
+test('the default OpenAQ provider is Türkiye-scoped for both viewport and national requests', async () => {
+  const urls = [];
+  const providers = portable.createDefaultAirQualityProviders({
+    now: () => Date.parse('2026-12-17T12:00:00Z'),
+    fetchImpl: async (url) => {
+      urls.push(new URL(url, 'http://anka.test'));
+      return Response.json({
+        schemaVersion: 1,
+        stations: [],
+        readings: [],
+      });
+    },
+  });
+  assert.equal(providers.length, 1);
+  const source = portable.createAirQualitySource({ providers });
+  await source.getSnapshot({ provider: 'openaq' });
+  await source.getSnapshot({
+    provider: 'openaq',
+    view: [26, 36, 45, 42, 35, 39],
+  });
+  assert.deepEqual(
+    urls.map((url) => url.searchParams.get('country')),
+    ['TR', 'TR'],
+  );
+});
+
 const HOUR_MS = 3600_000;
 /** One recent hourly PM2.5 and NO2 reading at a station, as a route answers. */
 const snapshotRows = (now) =>
