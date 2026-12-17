@@ -150,7 +150,8 @@ function parseArgs(argv) {
  */
 export const isFeedRequest = (url, base) => {
   const address = new URL(url);
-  if (!/^https?:$/.test(address.protocol)) return false;
+  if (!/^https?:$/.test(address.protocol) || isExternalFont(address.href))
+    return false;
   return (
     address.origin !== new URL(base).origin ||
     address.pathname.startsWith('/api/')
