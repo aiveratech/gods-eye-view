@@ -6,6 +6,7 @@ export function createUsgsEarthquakeSource({
   fetchImpl = (...args) => globalThis.fetch(...args),
 } = {}) {
   return {
+    // i18n-ignore: source-provider identifier, not translatable UI copy.
     label: 'USGS',
     async getSnapshot({ signal } = {}) {
       signal?.throwIfAborted();
@@ -128,6 +129,7 @@ export function createAfadEarthquakeSource({
   const url = `${AFAD_API_URL}?${params.toString()}`;
 
   return {
+    // i18n-ignore: source-provider identifier, not translatable UI copy.
     label: 'AFAD',
     async getSnapshot({ signal } = {}) {
       signal?.throwIfAborted();
