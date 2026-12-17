@@ -434,6 +434,7 @@ export function createOpenAqAcquisition({
     for (const entry of viewLatest.values())
       if (
         entry.station &&
+        (!country || entry.station.country === country) &&
         inside(entry.station, view) &&
         !state.stations.has(entry.station.stationId)
       )
@@ -484,7 +485,7 @@ export function createOpenAqAcquisition({
             catalogPages.delete(catalogPages.keys().next().value);
         }
         for (const station of data.stations) {
-          if (!inside(station, view)) continue;
+          if ((country && station.country !== country) || !inside(station, view)) continue;
           if (
             state.stations.size >= 100_000 &&
             !state.stations.has(station.stationId)
