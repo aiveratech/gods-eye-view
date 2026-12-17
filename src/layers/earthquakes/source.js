@@ -58,7 +58,7 @@ function normalizeAfadSnapshot(payload) {
     const rawDate = properties.Date;
     const time =
       typeof rawDate === 'string'
-        ? Date.parse(/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`)
+        ? Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(rawDate) ? rawDate : `${rawDate}Z`)
         : Number.NaN;
     if (
       !Number.isFinite(lon) ||
